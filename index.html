@@ -1,1 +1,109 @@
-
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario de Adviento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f2eb;--paper:#fffdf9;--ink:#35352f;--muted:#88877f;--accent:#78836a;--roof:#78836a;--door:#e7dfd0;--doorText:#45463d;--line:#e8e2d8;--shadow:0 12px 35px #51452a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:330px 1fr}
+.sidebar{background:var(--paper);border-right:1px solid var(--line);padding:26px 22px;overflow:auto}
+.brand{font:600 22px "Playfair Display",serif;margin:0 0 5px}.subbrand{font-size:12px;color:var(--muted);margin-bottom:24px}
+.tabs{display:flex;gap:6px;background:#f3f0e9;padding:4px;border-radius:12px;margin-bottom:22px}
+.tab{border:0;background:transparent;padding:9px 10px;border-radius:9px;flex:1;font-size:12px;color:#777}.tab.active{background:white;color:var(--ink);box-shadow:0 2px 8px #0000000b}
+.panel{display:none}.panel.active{display:block}.field{margin:0 0 17px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}.field small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+input[type=text],input[type=url],textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:white;color:var(--ink);outline:none}textarea{min-height:100px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+.color-row{display:grid;grid-template-columns:1fr 46px;gap:9px;align-items:center;margin:9px 0}.color-row label{font-size:12px;color:#65645c}.color-row input{width:46px;height:34px;border:0;background:transparent;padding:0}
+.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:white;font-weight:600;font-size:12px}.btn.secondary{background:#f0ede6;color:#4e4d46}.btn.ghost{background:transparent;color:#777;border:1px solid var(--line)}.btn.full{width:100%}
+.door-list{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:15px}.door-pick{border:1px solid var(--line);background:white;border-radius:9px;padding:10px 4px;font-size:12px}.door-pick.active{border-color:var(--accent);background:#f1f3ed;color:#4c5a43}
+.preview-area{padding:36px 26px;display:flex;align-items:center;justify-content:center;min-height:100vh;position:relative}.preview-wrap{width:min(100%,850px);text-align:center}.preview-title{font:600 clamp(28px,4vw,44px) "Playfair Display",serif;margin:0 0 8px}.preview-subtitle{color:var(--muted);font-size:14px;margin:0 0 28px}
+.house{width:min(100%,680px);margin:0 auto;position:relative;padding-top:105px}.roof{position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left: min(38vw,340px) solid transparent;border-right:min(38vw,340px) solid transparent;border-bottom:115px solid var(--roof);filter:drop-shadow(0 8px 12px #0000000c)}
+.roof-label{position:absolute;z-index:1;top:57px;left:0;right:0;color:white;font:500 19px "Playfair Display",serif}
+.house-body{position:relative;background:var(--paper);border:1px solid #e9e3d9;border-top:0;border-radius:3px 3px 12px 12px;padding:26px 30px 30px;box-shadow:var(--shadow)}
+.doors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;max-width:570px;margin:0 auto}
+.door{aspect-ratio:1/1.15;border:1px solid #0000000c;border-radius:8px;background:var(--door);color:var(--doorText);font:600 18px "Playfair Display",serif;display:flex;align-items:center;justify-content:center;position:relative;transition:transform .2s,box-shadow .2s;box-shadow:0 3px 0 #0000000a}
+.door:hover{transform:translateY(-3px);box-shadow:0 7px 15px #00000012}.door.opened{opacity:.72}.door.opened:after{content:"";position:absolute;bottom:9px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.doors.count-7{grid-template-columns:repeat(4,minmax(0,1fr));max-width:420px}.doors.count-14{grid-template-columns:repeat(5,minmax(0,1fr));max-width:500px}.doors.count-24{grid-template-columns:repeat(6,minmax(0,1fr))}
+.decoration{position:absolute;color:var(--accent);opacity:.65;font-size:22px;pointer-events:none}.decoration.one{top:130px;left:7%}.decoration.two{top:230px;right:5%}.decoration.three{bottom:10px;left:12%}
+.modal-backdrop{position:fixed;inset:0;background:#25251fcc;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-backdrop.show{display:flex}.modal{background:var(--paper);border-radius:18px;padding:26px;max-width:520px;width:100%;max-height:85vh;overflow:auto;position:relative;box-shadow:0 20px 60px #0003}.modal h2{font:600 26px "Playfair Display",serif;margin:0 0 14px}.modal p{white-space:pre-wrap;line-height:1.6}.modal img{width:100%;max-height:280px;object-fit:contain;border-radius:10px;margin:8px 0}.modal a{display:inline-block;margin:6px 8px 6px 0;color:var(--accent);overflow-wrap:anywhere}.close{position:absolute;right:14px;top:12px;border:0;background:#f0ede6;border-radius:50%;width:30px;height:30px}
+.actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+@media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:20px}.preview-area{min-height:auto;padding:34px 14px 55px}.house{padding-top:82px}.roof{border-left-width:min(39vw,250px);border-right-width:min(39vw,250px);border-bottom-width:92px}.roof-label{top:44px;font-size:16px}.house-body{padding:20px 14px}.doors{gap:8px}.door{font-size:15px}.decoration{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <h1 class="brand">Mi calendario</h1><div class="subbrand">Un pequeño lugar para guardar sorpresas.</div>
+  <div class="tabs">
+    <button class="tab active" data-tab="design">Diseño</button>
+    <button class="tab" data-tab="content">Sorpresas</button>
+  </div>
+  <section class="panel active" id="design">
+    <div class="field"><label for="title">Título</label><input id="title" type="text" value="Diciembre contigo"></div>
+    <div class="field"><label for="subtitle">Subtítulo</label><input id="subtitle" type="text" value="Una sorpresa para cada día especial"></div>
+    <div class="field"><label for="doorCount">Cantidad de puertas</label><select id="doorCount"><option value="7">7 puertas</option><option value="14">14 puertas</option><option value="24" selected>24 puertas</option></select><small>Podés cambiar la cantidad cuando quieras.</small></div>
+    <div class="field"><label>Colores</label>
+      <div class="color-row"><label for="bgColor">Fondo</label><input id="bgColor" type="color" value="#f6f2eb"></div>
+      <div class="color-row"><label for="roofColor">Techo</label><input id="roofColor" type="color" value="#78836a"></div>
+      <div class="color-row"><label for="doorColor">Puertas</label><input id="doorColor" type="color" value="#e7dfd0"></div>
+      <div class="color-row"><label for="accentColor">Detalles</label><input id="accentColor" type="color" value="#78836a"></div>
+    </div>
+    <div class="field"><label for="fontChoice">Tipografía</label><select id="fontChoice"><option value="Playfair Display">Elegante</option><option value="DM Sans">Minimalista</option><option value="Georgia">Clásica</option></select></div>
+    <div class="field"><label for="decorChoice">Decoración</label><select id="decorChoice"><option value="minimal">Minimalista</option><option value="stars">Estrellas</option><option value="hearts">Corazones</option><option value="snow">Copos</option><option value="none">Sin decoración</option></select></div>
+    <button class="btn full" id="saveDesign">Guardar diseño</button>
+  </section>
+  <section class="panel" id="content">
+    <div class="field"><label>Elegí una puerta</label><div class="door-list" id="doorList"></div></div>
+    <div class="field"><label for="surpriseTitle">Título de la sorpresa</label><input id="surpriseTitle" type="text" placeholder="Por ejemplo: Para vos"></div>
+    <div class="field"><label for="note">Nota</label><textarea id="note" placeholder="Escribí algo bonito..."></textarea></div>
+    <div class="field"><label for="photos">Fotos (hasta 5, máximo 5 MB cada una)</label><input id="photos" type="file" accept="image/*" multiple><small id="photoInfo">Podés agregar varias fotos a una misma puerta.</small></div>
+    <div class="field"><label>Enlaces (hasta 2)</label><input id="link1" type="url" placeholder="https://..."><input id="link2" type="url" placeholder="https://..." style="margin-top:8px"></div>
+    <div class="field"><label for="individualColor">Color de esta puerta</label><input id="individualColor" type="color" value="#e7dfd0" style="width:100%;height:36px;border:0;background:transparent"></div>
+    <div class="actions"><button class="btn" id="saveDoor">Guardar sorpresa</button><button class="btn secondary" id="clearDoor">Vaciar</button></div>
+    <p class="hint">Las fotos y los textos se guardan en este navegador. No compartas este editor: todavía estamos preparando la versión pública del calendario.</p>
+  </section>
+  <div class="actions"><button class="btn secondary" id="exportBtn">Exportar configuración</button><button class="btn ghost" id="resetBtn">Restablecer</button></div>
+  <p class="hint">El guardado es local en este dispositivo. La exportación actual genera una copia JSON de tus datos; todavía no crea el calendario público final.</p>
+</aside>
+<main class="preview-area">
+  <div class="preview-wrap">
+    <h2 class="preview-title" id="previewTitle">Diciembre contigo</h2>
+    <p class="preview-subtitle" id="previewSubtitle">Una sorpresa para cada día especial</p>
+    <div class="house">
+      <div class="roof"></div><div class="roof-label" id="roofLabel">24 sorpresas</div>
+      <div class="house-body"><div class="doors count-24" id="doors"></div></div>
+      <span class="decoration one" id="dec1">✧</span><span class="decoration two" id="dec2">✦</span><span class="decoration three" id="dec3">·</span>
+    </div>
+  </div>
+</main>
+</div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal"><button class="close" id="closeModal">×</button><h2 id="modalTitle"></h2><div id="modalContent"></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const defaults=()=>Array.from({length:24},()=>({title:"",note:"",photos:[],links:["",""],color:"#e7dfd0",opened:false}));
+let surprises=defaults(), selectedDoor=1, settings={title:"Diciembre contigo",subtitle:"Una sorpresa para cada día especial",doorCount:24,bg:"#f6f2eb",roof:"#78836a",door:"#e7dfd0",accent:"#78836a",font:"Playfair Display",decor:"minimal"};
+function load(){try{const d=JSON.parse(localStorage.getItem("adventCalendarData")||"null");if(d){settings={...settings,...d.settings};surprises=Array.isArray(d.surprises)?d.surprises:defaults();while(surprises.length<24)surprises.push({title:"",note:"",photos:[],links:["",""],color:settings.door,opened:false});}}catch(e){}}
+function applySettings(){document.documentElement.style.setProperty("--bg",settings.bg);document.documentElement.style.setProperty("--roof",settings.roof);document.documentElement.style.setProperty("--door",settings.door);document.documentElement.style.setProperty("--accent",settings.accent);$("previewTitle").textContent=settings.title;$("previewSubtitle").textContent=settings.subtitle;$("roofLabel").textContent=settings.doorCount+" sorpresas";$("previewTitle").style.fontFamily='"'+settings.font+'",serif';$("previewSubtitle").style.fontFamily='"'+(settings.font==="DM Sans"?"DM Sans":settings.font)+'",serif';const dec={minimal:["✧","✦","·"],stars:["✧","✦","✩"],hearts:["♡","♥","♡"],snow:["❄","✧","❄"],none:["","",""]}[settings.decor];["dec1","dec2","dec3"].forEach((id,i)=>$(id).textContent=dec[i]);}
+function renderDoors(){const wrap=$("doors");wrap.className="doors count-"+settings.doorCount;wrap.innerHTML="";for(let i=1;i<=settings.doorCount;i++){const s=surprises[i-1]||{};const b=document.createElement("button");b.className="door"+(s.opened?" opened":"");b.textContent=i;b.style.background=s.color||settings.door;b.addEventListener("click",()=>openDoor(i));wrap.appendChild(b);}}
+function renderDoorList(){const list=$("doorList");list.innerHTML="";for(let i=1;i<=settings.doorCount;i++){const b=document.createElement("button");b.className="door-pick"+(i===selectedDoor?" active":"");b.textContent=i;b.onclick=()=>{selectedDoor=i;loadDoorForm();renderDoorList();};list.appendChild(b);}}
+function loadDoorForm(){const s=surprises[selectedDoor-1]||{};$("surpriseTitle").value=s.title||"";$("note").value=s.note||"";$("link1").value=(s.links||[])[0]||"";$("link2").value=(s.links||[])[1]||"";$("individualColor").value=s.color||settings.door;$("photos").value="";$("photoInfo").textContent=(s.photos||[]).length+" foto(s) guardadas. Al agregar nuevas, se suman a las existentes.";}
+function persist(){localStorage.setItem("adventCalendarData",JSON.stringify({settings,surprises}));}
+function readDesign(){settings.title=$("title").value;settings.subtitle=$("subtitle").value;settings.doorCount=Number($("doorCount").value);settings.bg=$("bgColor").value;settings.roof=$("roofColor").value;settings.door=$("doorColor").value;settings.accent=$("accentColor").value;settings.font=$("fontChoice").value;settings.decor=$("decorChoice").value;if(selectedDoor>settings.doorCount)selectedDoor=1;applySettings();renderDoors();renderDoorList();loadDoorForm();persist();}
+function openDoor(n){const s=surprises[n-1]||{};$("modalTitle").textContent=s.title||"Sorpresa "+n;const c=$("modalContent");c.innerHTML="";if(s.note){const p=document.createElement("p");p.textContent=s.note;c.appendChild(p);} (s.photos||[]).forEach(src=>{const im=document.createElement("img");im.src=src;c.appendChild(im);});(s.links||[]).filter(Boolean).forEach((url,i)=>{try{const u=new URL(url);if(!["http:","https:"].includes(u.protocol))return;const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir enlace "+(i+1);c.appendChild(a);}catch(e){}});if(!s.note&&!(s.photos||[]).length&&!(s.links||[]).filter(Boolean).length){const p=document.createElement("p");p.textContent="Esta sorpresa todavía está esperando su contenido.";c.appendChild(p);}s.opened=true;persist();renderDoors();$("modalBackdrop").classList.add("show");}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active");}));
+["title","subtitle","doorCount","bgColor","roofColor","doorColor","accentColor","fontChoice","decorChoice"].forEach(id=>$(id).addEventListener("input",readDesign));
+$("saveDesign").onclick=()=>{readDesign();alert("Diseño guardado en este navegador.");};
+$("saveDoor").onclick=async()=>{const files=[...$("photos").files];if(files.length>5){alert("Podés seleccionar hasta 5 fotos por vez.");return;}if(files.some(f=>f.size>5*1024*1024)){alert("Cada foto debe pesar 5 MB o menos.");return;}const existing=surprises[selectedDoor-1].photos||[];const newPhotos=await Promise.all(files.map(f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);})));if(existing.length+newPhotos.length>5){alert("Esta puerta admite un máximo de 5 fotos en total.");return;}surprises[selectedDoor-1]={...surprises[selectedDoor-1],title:$("surpriseTitle").value,note:$("note").value,photos:[...existing,...newPhotos],links:[$("link1").value,$("link2").value],color:$("individualColor").value};persist();renderDoors();loadDoorForm();alert("Sorpresa guardada.");};
+$("clearDoor").onclick=()=>{if(!confirm("¿Vaciar el contenido de esta puerta?"))return;surprises[selectedDoor-1]={title:"",note:"",photos:[],links:["",""],color:settings.door,opened:false};persist();loadDoorForm();renderDoors();};
+$("closeModal").onclick=()=>$("modalBackdrop").classList.remove("show");$("modalBackdrop").onclick=e=>{if(e.target===$("modalBackdrop"))$("modalBackdrop").classList.remove("show");};
+$("exportBtn").onclick=()=>{const data={settings,surprises:surprises.slice(0,settings.doorCount)};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mi-calendario-configuracion.json";a.click();URL.revokeObjectURL(a.href);};
+$("resetBtn").onclick=()=>{if(!confirm("¿Borrar los datos guardados en este navegador?"))return;localStorage.removeItem("adventCalendarData");surprises=defaults();settings={title:"Diciembre contigo",subtitle:"Una sorpresa para cada día especial",doorCount:24,bg:"#f6f2eb",roof:"#78836a",door:"#e7dfd0",accent:"#78836a",font:"Playfair Display",decor:"minimal"};syncForm();applySettings();renderDoors();renderDoorList();loadDoorForm();};
+function syncForm(){$("title").value=settings.title;$("subtitle").value=settings.subtitle;$("doorCount").value=settings.doorCount;$("bgColor").value=settings.bg;$("roofColor").value=settings.roof;$("doorColor").value=settings.door;$("accentColor").value=settings.accent;$("fontChoice").value=settings.font;$("decorChoice").value=settings.decor;}
+load();syncForm();applySettings();renderDoors();renderDoorList();loadDoorForm();
+</script>
+</body>
+</html>
